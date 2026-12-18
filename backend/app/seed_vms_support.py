@@ -580,108 +580,80 @@ PRACTITIONER_MODULES = [
     {
         "title": "Jira/DSD mechanics",
         "type": "a", "dur": 12, "prod": "vms",
-        "description": "Required vs. context fields, the Team Responsibility sheet, and the most common triage mistakes.",
+        "description": "How a ticket is set up in Jira DSD, who answers it, and the mistakes that cause rework.",
         "learn_items": [
-            "The five required fields vs. the three context fields",
-            "Where the Team Responsibility sheet fits into assignment",
-            "The four most common triage mistakes",
+            "The Untriaged queue and first-line comments",
+            "Support replies where it can; reassign to a named person",
+            "Internal notes, public replies and statuses",
         ],
         "rich_content": (
-            "Triage in the strict, mechanical sense means categorizing, prioritizing, and assigning a ticket — "
-            "before it ever reaches whoever will actually solve it. The required fields that must be filled at "
-            "L1 are Assignee, Request Type (usually automated), Customer, and Fix Versions (add a new version "
-            "via \"create new version\" if it is not already in the dropdown). Two fields are explicitly not "
-            "updated by L1: Billable and Time Remaining.\n\n"
-            "A second set of context fields — URL, Affected Vessel/Voyage, and Components — are not mandatory "
-            "but genuinely helpful: URL is usually the direct link to the page the customer was on, Affected "
-            "Vessel/Voyage names the specific record, and Components lists what parts of VMS the issue touches.\n\n"
-            "Once those fields are set, check the Team Responsibility sheet to see who owns that area of the "
-            "system, and assign accordingly — that person then reassigns within their own team to whoever has "
-            "capacity. Depending on severity, you either respond to the customer immediately to acknowledge "
-            "receipt, or leave it for the assigned person if urgency does not demand an instant reply. Jira "
-            "distinguishes \"add internal note\" (visible only internally, supports tagging colleagues) from "
-            "\"reply to customer\" (which flips the ticket status to \"waiting for customer,\" then back to "
-            "\"waiting for support\" once they reply).\n\n"
-            "The four mistakes worth watching for, because they are the ones that actually cause rework "
-            "downstream: not assigning the ticket correctly, not updating the request type (which routes it to "
-            "the wrong queue entirely), missing customer context like version, and overfilling fields that are "
-            "not required at L1. If a ticket looks like a duplicate of, or mergeable with, another one, Jira "
-            "supports linking the two and tagging the reason — worth doing rather than letting duplicates pile "
-            "up silently."
+            "New VMS tickets land in the Untriaged queue, support's front door. Claude adds a first-line comment with the likely cause, what it checked, and a suggested next step and reply. A support agent then picks the ticket up, checks it, and decides who answers it.\n"
+            "\n"
+            "The rule in the current process (Customer Support site, How VMS support works): support replies where it can. When the answer needs someone else, reassign the ticket to a named person, not a team or a queue, with an internal note on what you checked and what you need. That person replies to the customer directly and owns the ticket until it is resolved. Support does not relay the answer.\n"
+            "\n"
+            "Priority holds the severity. An internal note is for agents and can tag colleagues; a public reply notifies the customer and moves the ticket to Waiting for customer automatically, and back to Waiting for support when they answer. When an internal note asks a colleague something, assign the ticket to them and post the note last. On upgrade tickets, fill Customer, Fix version and Assignee only after the customer has confirmed the slot: filling them takes the ticket out of Untriaged, where it is easy to forget.\n"
+            "\n"
+            "The mistakes that cause rework: reassigning to a team instead of a person, missing the customer's live version (check /ws/rest/dataloy/info/ on their environment), and letting duplicates pile up. Email replies sometimes open new \"Re:\" tickets; close them as Duplicate and link them to the original."
         ),
     },
     {
         "title": "Escalation: who to call",
         "type": "a", "dur": 8, "prod": "vms",
-        "description": "The five escalation targets and the standard checklist every escalation should carry.",
+        "description": "Who to involve by module, how to escalate a bug, and the checklist every escalation carries.",
         "learn_items": [
-            "Which team owns which category of issue",
-            "The six items every escalation needs",
+            "Routing by module owner",
+            "Escalating a bug through the VMS project",
+            "The six-part escalation checklist",
         ],
         "rich_content": (
-            "Five escalation targets cover almost everything: the Infrastructure team for VMS down (SYS-01), VMS "
-            "slow (SYS-02), or a server restart; the Development team for commit exceptions (SYS-05), data "
-            "corruption, or specific bug codes like BNK-04 and INV-03; the Dataloy distance team for wrong "
-            "distances (ROU-01), canal route errors (ROU-02), ECA routing (ROU-03), or port additions (MDT-01); "
-            "the customer's own IT/Azure AD team for SSO or Entra ID login issues (SYS-03); and the DA Desk team "
-            "for webhook payload issues (INV-10).\n\n"
-            "Every escalation, regardless of target, should carry the same standard checklist: customer name and "
-            "environment (PROD or UAT, plus any recent change like an upgrade or config edit); what broke, stated "
-            "as expected versus actual in one or two sentences; key identifiers — voyage key, fixture key, cargo "
-            "key, invoice or service order ID, port call ID, whichever apply; scope — one record or many, one "
-            "user or many, and the time range affected; evidence — screenshots, exact error text, timestamps, "
-            "and steps to reproduce; and finally what you already checked, listed as completed steps with their "
-            "outcomes. Filling all six in before you escalate is what separates an escalation that gets acted on "
-            "immediately from one that bounces back with \"what did you try?\""
+            "Pick who to involve by the module the problem sits in, then confirm the current people in Sedna Ops > Tools > Teams & Routing before you message anyone, because people move on. The development teams own modules: Aliens (voyages, port calls, ports, laytime, EU ETS and FuelEU, bunker orders, service orders, vessel reports, distances), Visions (framework, API, webhooks, login, setup, users and roles) and Rockets League (cargoes, COA, TC contracts, accruals, invoices, downtimes, budgets). DevOps owns environments, infrastructure, restarts on the old infrastructure and access. Only Bernhard Hafting adds ports and terminals. SSO or Entra ID login problems usually sit with the customer's own IT/Azure AD team, and commercial or account questions go to Customer Success.\n"
+            "\n"
+            "To escalate a bug, search the VMS project for an existing issue first. If one matches, link it, tell the customer it is planned for version X, and set Pending Upgrade. If none matches, link a new VMS issue to the DSD ticket and assign the named owner. P1 and P2 incidents follow the on-call process: the incident manager opens a Slack channel and an on-call engineer leads the investigation.\n"
+            "\n"
+            "Every escalation, whoever it goes to, carries the same checklist: customer name and environment (PROD or TEST, plus any recent change like an upgrade or config edit); what broke, as expected versus actual in one or two sentences; key identifiers such as voyage, cargo, invoice, service order or port call; scope, meaning one record or many, one user or many, and the time range; evidence, meaning screenshots, exact error text, timestamps and steps to reproduce; and what you already checked, with outcomes. If the person you escalate to has to ask \"what did you try?\", the escalation wasn't complete."
         ),
     },
     {
         "title": "SLA & response times",
         "type": "a", "dur": 5, "prod": "vms",
-        "description": "Blocked — see the note below before this module is drafted for real.",
-        "learn_items": [],
+        "description": "What the Dataloy SLA commits to per severity, the internal targets, and where the SLA lives.",
+        "learn_items": [
+            "Response times per severity",
+            "Business hours and the 24/7 exception",
+            "The internal targets support works to",
+        ],
         "rich_content": (
-            "This module is intentionally left as a placeholder. During the knowledge-base audit, three "
-            "different links purporting to be \"our SLA\" were found across the Support Notion space — two "
-            "identical links under different labels on the team home page, and a third, different document "
-            "linked from inside the ticket-handling guide. Writing a real SLA module before that is resolved "
-            "would mean teaching an active ambiguity as if it were settled fact, which is worse than leaving the "
-            "module empty.\n\n"
-            "Once a single canonical SLA source is confirmed, this module should state: the response-time "
-            "target per severity level, what counts as an \"outage\" versus routine severity, and where the "
-            "authoritative document lives so nobody has to guess between the three links again."
+            "The Dataloy SLA commits to response times, not resolution times. Severity 1 is handled around the clock; the rest run on Norwegian business hours, Monday to Friday 08:00–16:00 CET, excluding Norwegian public holidays. The authoritative documents are the SLA page in the DKB Confluence space and the Maintenance and Support Services page in the SUPPORT space.\n"
+            "\n"
+            "| Severity | Meaning | First response | Follow-up |\n"
+            "|---|---|---|---|\n"
+            "| 1 | Production down or data lost, no workaround | 1 hour, 24/7 | 4 hours |\n"
+            "| 2 | Works, but severely reduced, with business impact | 2 business hours | 1 business day |\n"
+            "| 3 | Partial, non-critical loss, or an easy workaround | 4 business hours | 2 business days |\n"
+            "| 4 | Question, cosmetic or documentation issue | 4 business hours | 5 business days |\n"
+            "\n"
+            "The current process uses three levels, and support works to internal targets that are not shared with customers: S1 first meaningful response in 2 hours, 24/7, with hourly updates; S2 live incident in 4 hours at any hour, updates every 4 hours; S2 persistent defect in 24 hours on the business calendar, updated daily; S3 and questions in 48 hours, updated every 2 business days. Jira warns before the initial-response and follow-up SLAs are breached, and Sedna Ops tracks the initial-response SLA.\n"
+            "\n"
+            "What support covers: incidents and troubleshooting, root cause analysis, help with installs and upgrades, bug reports and configuration guidance. Customisation, integrations, training, OS and database administration, user administration, Test environment upgrades and Prod-to-Test data refreshes are billable."
         ),
     },
     {
         "title": "Common Jira/DSD workflows",
         "type": "a", "dur": 12, "prod": "vms",
-        "description": "Adding a customer to Jira DSD, adding a service desk user, and the small-vs-standard upgrade booking process.",
+        "description": "Adding customers and users to Jira DSD, and how an upgrade request is handled today.",
         "learn_items": [
-            "What qualifies as a 'small' upgrade vs. one needing standard planning",
-            "The current booking process for small upgrades",
-            "Why the 'standard planning process' page needs a fix before it's usable",
+            "Adding a customer or user to the service desk",
+            "The upgrade process, from request to verified",
+            "What the customer is told",
         ],
         "rich_content": (
-            "Two everyday Jira Service Desk administrative tasks come up often enough to be worth their own "
-            "reference: adding a new customer to Jira DSD, and adding an individual user to the service desk so "
-            "they can raise tickets. Both are quick, guided flows in Jira's own admin screens — the Support "
-            "Notion space keeps a short quick-guide for each.\n\n"
-            "Upgrade scheduling is the more nuanced workflow. A small upgrade is defined as any upgrade from an "
-            "environment already running version 8.17.0 or later. For a small upgrade, the current process is "
-            "self-service: add a calendar invite to Martin or Elias in one of their available slots — Monday, "
-            "Wednesday, or Friday at 10:30 UK / 11:30 Norway, or Tuesday/Thursday at 08:30 UK / 09:30 Norway — "
-            "and include the Jira ticket number, customer name, and environment (Test or Prod) in the invite, "
-            "making sure the Jira ticket itself states the target version number. If the upgrade turns out not "
-            "to be needed after all, delete the calendar entry — leaving it in place means the upgrade proceeds "
-            "regardless.\n\n"
-            "Anything that does not qualify as small — an upgrade from version 8.16 or earlier, an on-prem "
-            "environment, an upgrade involving Java changes, or one that must run out-of-office-hours — has to "
-            "go through \"the standard planning process\" instead. This is the one genuine gap worth flagging "
-            "here directly: the page that is supposed to document that standard process is, as of this writing, "
-            "an unfilled template — every step is an empty checkbox, sourced from a Google Doc whose sharing "
-            "permissions were never actually opened up for import. Until that page has real content, a complex "
-            "or legacy-version upgrade request should be routed to whoever currently owns that process by asking "
-            "directly, not by trusting the linked page to explain it."
+            "Two everyday Jira Service Desk tasks come up often: adding a new customer to Jira DSD, and adding an individual user so they can raise tickets. Both are quick, guided flows in Jira's admin screens, and the Support Notion space keeps a short guide for each.\n"
+            "\n"
+            "Upgrades follow the Upgrade Ticket steps manual; there is no self-service booking. Customer requests land in the Untriaged Upgrades and Installations queue. Find the fix version that holds what the customer needs, default to the latest patch in that series, and check the customer's other Pending Upgrade tickets so one upgrade can cover them. Only schedule once the version is built.\n"
+            "\n"
+            "Test goes first. Dataloy sets the slot, normally 11:30 CET, and avoids 12:00–12:45; for Prod, the customer says when they are ready. Both DevOps and the customer confirm before anything runs, and Customer, Fix version and Assignee are filled only after the customer confirms. Customer wording stays vague: the date and time, that users may notice a brief interruption, and that we'll confirm on the ticket. After the upgrade, check the deployed version on /ws/rest/dataloy/info/ and the expected fixes, then resolve with a summary.\n"
+            "\n"
+            "After-hours upgrades are billable and confirmed with the customer first. Some customers need extra participants on every upgrade ticket; the manual lists them, and their previous upgrade tickets show who."
         ),
     },
     {
@@ -1045,11 +1017,13 @@ PRACTITIONER_QUIZ = [
         ],
     },
     {
-        "q": "Which two fields are explicitly NOT updated by L1 during triage?",
-        "explanation": "Billable and Time Remaining are excluded from L1 triage fields.",
+        "q": "A ticket needs an answer from a developer. What does support do?",
+        "explanation": "Reassign it to a named person with an internal note on what you checked and what you need. They answer the customer directly; support doesn't relay the answer.",
         "options": [
-            ("Assignee and Customer", False), ("Billable and Time Remaining", True),
-            ("Request Type and Fix Versions", False), ("URL and Components", False),
+            ("Assign it to the development team's queue", False),
+            ("Reassign it to a named person with a note on what you checked", True),
+            ("Ask the developer and relay the answer yourself", False),
+            ("Close it and open a new ticket", False),
         ],
     },
     {
@@ -1061,20 +1035,23 @@ PRACTITIONER_QUIZ = [
         ],
     },
     {
-        "q": "Why is the SLA & response times module currently just a placeholder?",
-        "explanation": "Three conflicting SLA links exist in the Support space with no confirmed canonical source — teaching one would mean teaching an unresolved ambiguity.",
+        "q": "What does the Dataloy SLA commit to?",
+        "explanation": "The SLA commits to response times, not resolution times. Severity 1 is 24/7; the rest run on Norwegian business hours.",
         "options": [
-            ("VMS has no SLA", False),
-            ("Three conflicting SLA sources exist and haven't been reconciled yet", True),
-            ("SLAs vary too much by customer to document", False),
-            ("It's covered fully in the Foundation tier already", False),
+            ("Resolution times", False),
+            ("Response times", True),
+            ("Both response and resolution times", False),
+            ("Uptime only", False),
         ],
     },
     {
-        "q": "What version threshold defines a 'small' upgrade eligible for self-service booking?",
-        "explanation": "A small upgrade is any upgrade from an environment already on 8.17.0 or later.",
+        "q": "Who sets the slot for a Test upgrade, and when is it normally?",
+        "explanation": "Dataloy sets Test slots, normally 11:30 CET. For Prod, the customer says when they are ready, and DevOps and the customer both confirm.",
         "options": [
-            ("8.0 or later", False), ("8.17.0 or later", True), ("8.25 or later", False), ("Any version", False),
+            ("The customer, any time they like", False),
+            ("Dataloy, normally 11:30 CET", True),
+            ("Self-service calendar booking", False),
+            ("DevOps, overnight", False),
         ],
     },
     {
@@ -1887,6 +1864,855 @@ PROFESSIONAL_QUIZ = [
 # ROLE ASSEMBLY
 # ─────────────────────────────────────────────────────────────────────────
 
+# ─────────────────────────────────────────────────────────────────────────
+# ONBOARDING TIER — how VMS support works at Sedna (added Dec 2026)
+# ─────────────────────────────────────────────────────────────────────────
+
+ONBOARDING_MODULES = [
+    {
+        "title": "The story: Sedna and Dataloy",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Who Sedna is, where Dataloy VMS comes from, and how the two meet in support.",
+        "learn_items": [
+            "Sedna's three pillars and where VMS sits",
+            "Why the docs and API still carry the Dataloy name",
+            "How VMS and Sedna Email support fit together",
+        ],
+        "rich_content": (
+            "**Sedna** builds software that helps shipping professionals make the right decisions, quickly. Shipping underpins global trade, energy and food, and it has long been served by software built for other industries. The shorthand for where Sedna is heading is \"the operating system for shipping\".\n"
+            "\n"
+            "| Pillar | What it does |\n"
+            "|---|---|\n"
+            "| Sedna Email | Turns the inbox into organised, searchable context for chartering, operations and finance |\n"
+            "| Sedna Trade | Commercial and operational intelligence: voyage estimates, fixture tracking, settlement |\n"
+            "| Sedna Build | The open, API-first layer: integrations, automations, custom actions |\n"
+            "\n"
+            "The company's current focus is to become one world-class SaaS company: strong SaaS performance, the industry's choice, and one brand and one way of working. The name comes from founder and CEO Bill: the dwarf planet 90377 Sedna and Sedna, the Inuit goddess of the sea. Sedna treats that as an ongoing conversation, not a trivia fact.\n"
+            "\n"
+            "**Dataloy** is Dataloy Systems AS of Bergen, Norway, maker of Dataloy VMS: a voyage management system for chartering, operations and finance at ship owners, operators and charterers. Today it is **Sedna VMS, part of Sedna Trade, the commercial layer of the Sedna operating system for shipping** (Sedna VMS Master Data Guide). Docs and the API still live under the Dataloy name: docs.dataloy.com and api.dataloy.com.\n"
+            "\n"
+            "**Where they meet in support:** VMS tickets live in Jira (project DSD, portal support.dataloy.com); Sedna Email support runs in Zendesk. Both are moving to Salesforce Service Cloud. Sedna Ops covers both. About 70 customer accounts carry VMS, 18 of them with Sedna Email too.\n"
+            "\n"
+            "## Product eras\n"
+            "\n"
+            "- **2010–2019**: VMS 3.x: a Java Swing desktop client on JBoss, later WildFly 8.2. The old Jira key was VES; today it is VMS.\n"
+            "- **2019**: DLP, the \"Dataloy Platform\" REST backend, reaches 4.0. Web and Java clients run side by side on it, with different Auth0 login flows.\n"
+            "- **5.0**: All four products (Java client, web app, API, fleet planning) share one version number from here on.\n"
+            "- **Aug 2022**: 6.0. Java client and web app side by side through the 6.x line.\n"
+            "- **Mar 2024**: 6.46: the last Java client line (patches to 6.46.22). Customers still on it must move to Web to go further.\n"
+            "- **Mar 2024**: 7.0: a new data model for bunkers. Fuel and ROB move from port call columns to event-based rows (`TBL_ROB`).\n"
+            "- **2023–2024**: A wave of \"Migration to the web-based Dataloy VMS\" projects, about 3 months each: OAuth2, embedded reports dropped, weekend go-live, hypercare.\n"
+            "- **Oct 2024**: 8.0: API lists return only `key` and `self` by default.\n"
+            "- **2025–2026**: 8.x feature releases every 3-week sprint. Infrastructure moves from shared servers to AWS ECS with WildFly 33.\n"
+            "\n"
+            "Dates are Jira release dates, which mean staging. Sources: Confluence (DLREL, TDS, PCD spaces), releasenotes.dataloy.com, Jira VMS versions, Sedna Academy."
+        ),
+    },
+    {
+        "title": "Versions: why every customer is different",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Product eras, version numbering, the release calendar and which versions you can offer.",
+        "learn_items": [
+            "How to read a version like 8.35.1",
+            "Why Jira 'released' is not yet customer-deployable",
+            "Which versions are commercial",
+        ],
+        "rich_content": (
+            "Every customer environment pins its own version, so production versions today run from 8.3 to 8.34, with a few Java installs still on 6.46. A version number covers the whole platform: web app, API and fleet planning together.\n"
+            "\n"
+            "| Why they differ | What it means for you |\n"
+            "|---|---|\n"
+            "| Upgrades are per customer and per environment, Test first, then Prod | Test and Prod can be far apart (one customer has Test 8.2 and Prod 8.30). Always ask which environment. |\n"
+            "| Dataloy sets upgrade slots, normally 11:30 CET | Never ask a customer to pick a date. For Prod after a Test upgrade, the customer says when they're ready. |\n"
+            "| Java client customers are frozen on 6.46 | They need a migration to Web, not an upgrade. There's no way back to Java. |\n"
+            "| Some customers sit on old infrastructure or host themselves | A GitLab environment repo is not proof of what runs in Prod. Check live. |\n"
+            "\n"
+            "## Numbering and the release calendar\n"
+            "\n"
+            "- Milestone (8.0) once or twice a year, feature release (8.35) every 3-week sprint, bug-fix release (8.35.1) as needed.\n"
+            "- **Jira \"released\" means staging.** A version becomes commercial, deployable to customers, about 3 weeks later. 8.35 was commercial on 23 Nov 2026 and 8.36 on 14 Dec 2026.\n"
+            "- Patch versions are only promised once the support team confirms them, even if Jira shows them released.\n"
+            "\n"
+            "## Support policy behind it\n"
+            "\n"
+            "- Support calls are accepted on a release for two years after the next release ships.\n"
+            "- If a newer free release already fixes the error, the customer can't demand a fix in their current version. That's why **Pending Upgrade** exists.\n"
+            "- Close a Pending Upgrade case once the fix is in the customer's live version. Customers rarely confirm.\n"
+            "\n"
+            "**Always check the live version:** `https://<customer>.dataloy.com/ws/rest/dataloy/info/` returns `release`, for example `8.35.1-R`. Java customers answer only on http."
+        ),
+    },
+    {
+        "title": "Infrastructure layout",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Where customer environments run: the application stack, four hosting generations and regions.",
+        "learn_items": [
+            "The VMS application stack",
+            "Old vs new infrastructure",
+            "Which regions customers run in",
+        ],
+        "rich_content": (
+            "Customers run in two hosting worlds. New infrastructure gives each customer its own AWS accounts and containers; old infrastructure shares servers between customers. Both use shared regional Oracle databases.\n"
+            "\n"
+            "|  | New infrastructure | Old infrastructure |\n"
+            "|---|---|---|\n"
+            "| Compute | Docker containers on AWS ECS Fargate, one service per environment | Shared EC2 servers running Ubuntu (18.04 LTS seen in Dec 2026), up to 8 customers each, one WildFly per customer under systemd |\n"
+            "| Isolation | Own AWS accounts per customer: top, prod, test | Shared |\n"
+            "| Front door | AWS load balancer at `https://<env>.dataloy.com`, no nginx | Per server |\n"
+            "| Access | ECS Exec through SSO (`awsconnect`) | SSH |\n"
+            "| Monitoring | CloudWatch | Zabbix (host level) |\n"
+            "| Inventory | `aws-util/environments.txt` | `aws-util/oldinfra/remainingolinfra.txt` (18 environments) |\n"
+            "\n"
+            "## The application stack\n"
+            "\n"
+            "- **WildFly 33.0.2** on a JDK 21 container image (the platform code targets Java 11). It serves the web app (`vms-<ver>-auth0.war`), the REST platform (`dataloy-platform-<ver>-R.war`) and the dashboard.\n"
+            "- **WildFly 8** survives only as a \"REPORT\" container for legacy reports (BIRT, Report Generator, `/ws/rest/Report`). It is being removed environment by environment.\n"
+            "- **Oracle**: one schema per customer environment, on shared regional database servers. Connection pool of 50.\n"
+            "- **Auth0** for all logins, with a database and M2M applications per installation.\n"
+            "- The **Java client** (6.46) starts from `http://<env>.dataloy.com/dataloy/` through `client.jnlp`.\n"
+            "\n"
+            "## Four generations\n"
+            "\n"
+            "- **1**: Old infrastructure: shared servers, systemd WildFly, SSH. Still 18 environments.\n"
+            "- **2**: ECS with WildFly 8 only.\n"
+            "- **3**: ECS with WildFly 33 for the app plus a WildFly 8 report container.\n"
+            "- **4**: ECS with WildFly 33 only: about 45 environments are here, about 25 still have the report container.\n"
+            "\n"
+            "## Regions\n"
+            "\n"
+            "Most environments run in Stockholm (eu-north-1). Others are in us-east-1, Frankfurt, Ireland, the UAE and **Singapore (ap-southeast-1)**: `itochu-test`, `safeen-singapore-prod`, `safeen-singapore-test`, `sfl-test`.\n"
+            "\n"
+            "Naming: environment and GitLab project `<customer>-<prod|test|dev>` in group `dataloy-developers`; public URL `https://<env>.dataloy.com`. Klaveness hosts itself (vms.klaveness.com).\n"
+            "\n"
+            "> **Never describe any of this to customers:** no shared servers, databases or containers. If a customer asks for a \"server upgrade\", frame it as a DevOps review."
+        ),
+    },
+    {
+        "title": "Server admin and app health",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Reading an environment's health and logs, failure signatures, and the read-only diagnostic checklist.",
+        "learn_items": [
+            "How to check whether an environment is up",
+            "The common failure signatures",
+            "What you may and may not do on a server",
+        ],
+        "rich_content": (
+            "On new infrastructure you can see almost everything read-only from your terminal: version, task health, CPU, memory and logs. Restarts and upgrades are the only actions that change anything.\n"
+            "\n"
+            "| Task | Command (new infrastructure) |\n"
+            "|---|---|\n"
+            "| Is it up, which version? | `./releasecheck <env>` or open `/ws/rest/dataloy/info` |\n"
+            "| All environments at once | `./env_status.sh --all`: status, release, uptime, CPU, memory |\n"
+            "| Task state, last restart | `awsdeploymentcheck`; normally 1 task, 2 means a restart is in progress |\n"
+            "| Shell in | `awsconnect` → `wildfly33` (app) or `wildfly8` (reports) |\n"
+            "| Live log | `tail -f /opt/jboss/wildfly/standalone/log/server.log` (rotates daily, `server.log.YYYY-MM-DD`) |\n"
+            "| Download logs | `awslogs` exports CloudWatch for a time window |\n"
+            "| Raise a log level at runtime | `jboss-cli.sh --connect`, then `/subsystem=logging/logger=org.apache.cayenne:write-attribute(name=\"level\", value=\"DEBUG\")`; set it back to WARN afterwards |\n"
+            "| Soft restart (app only) | `/opt/jboss/wildfly/bin/jboss-cli.sh --connect --command=reload` |\n"
+            "| Full restart | `awsforcedeploy`: a new task starts alongside and swaps in once healthy; a failed one rolls back |\n"
+            "| Upgrade | `awsupgrade 8.NN.P <env>` → wait for the image build → deploy → `verify_env_health.sh` |\n"
+            "\n"
+            "> **Known trap:** force-deploying before the CI image build has finished restarts the **old** image (confirmed 9 Oct 2026). Check the tag with `awstagcheck` first.\n"
+            "\n"
+            "## Old infrastructure: Ubuntu servers\n"
+            "\n"
+            "The SSH login banner already gives a health snapshot: Ubuntu version, system load, disk use of `/`, memory and swap use, and pending updates. Remember the numbers cover every customer on that server.\n"
+            "\n"
+            "| Check | Command (read-only) |\n"
+            "|---|---|\n"
+            "| Is the customer's WildFly running? | `systemctl is-active <env>-33-wildfly.service` (`<env>-wildfly.service` for WildFly 8) |\n"
+            "| Since when? | `systemctl show <env>-33-wildfly.service --property=ActiveEnterTimestamp` |\n"
+            "| Service log | `journalctl -u <env>-33-wildfly.service --since \"1 hour ago\"` |\n"
+            "| App log | `server.log` under `/data/dataloy/jboss/<env>/wildfly-33.0.0.Final/standalone/log/` |\n"
+            "| Disk, memory, load | `df -h /`, `free -m`, `uptime`; per customer: `pgrep -f /data/dataloy/jboss/<env>/wildfly-33` then `ps -o pid,rss,pcpu -p <pid>` |\n"
+            "\n"
+            "Never restart, patch or change anything on these servers: that is DevOps, because a mistake takes down other customers too.\n"
+            "\n"
+            "## Failure signatures\n"
+            "\n"
+            "| You see | It usually means |\n"
+            "|---|---|\n"
+            "| `OutOfMemoryError: GC overhead limit exceeded`, memory near 100% | Heap exhaustion. Heap size (`-Xmx`) and task memory are DevOps changes. |\n"
+            "| `Services which failed to start … DataloyConfig.START` | Deployment failed at boot: configuration or database connectivity |\n"
+            "| `ORA-` codes, pool timeouts (40 s) | Database reachability, or the 50-connection pool exhausted |\n"
+            "| `ORA-12008`, materialized view errors | Cache refresh (`MV_DLP_TRANSACTION`). The webhook monitor also emails DSD; a restart or rebuilding the views usually fixes it. |\n"
+            "| `ORA-28001` | Oracle password expired |\n"
+            "| Reports or BIRT return 502/504 while the app works | The `wildfly8` report container is unhealthy |\n"
+            "| Long requests cut at 5 minutes | The load balancer's 300 s idle timeout |\n"
+            "| A new task never becomes healthy | It failed the `/ws/rest/dataloy/info/` check within 300 s and was rolled back |\n"
+            "\n"
+            "## Read-only diagnostic checklist\n"
+            "\n"
+            "1. Identify the environment and hosting type (new, old, self-hosted). Don't trust the GitLab repo alone.\n"
+            "2. Is it reachable, and on which version? `releasecheck` or `/info`.\n"
+            "3. Is it one user or everyone? For one user, look at Auth0 and user setup first.\n"
+            "4. ECS health: `awsdeploymentcheck` for task count, start time, rollback; `env_status.sh` for CPU and memory.\n"
+            "5. Logs: `grep -E \"ERROR|OutOfMemory|failed to start|ORA-|Exception\" server.log | tail`, and yesterday's rotated file if it started earlier.\n"
+            "6. Reports only? Check the `wildfly8` container.\n"
+            "7. Database signs: note the time, the user action and the log excerpt. Read-only SQL only.\n"
+            "8. Recent change? The environment repo's `git log` and the Jira upgrade ticket.\n"
+            "9. Escalate with environment, release, task start time, log excerpt and steps to reproduce.\n"
+            "10. For customers: no infrastructure details in replies.\n"
+            "\n"
+            "**Restart requests** (\"it's slow, can you restart?\"): the restart is done by authorised staff, and the reply only confirms it and asks the customer to test. No diagnostic questions in that reply. On old infrastructure a restart is always DevOps, because the wrong unit takes down another customer."
+        ),
+    },
+    {
+        "title": "The Dataloy API",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Authentication, conventions, webhooks and the integration APIs, from a support point of view.",
+        "learn_items": [
+            "How M2M authentication works",
+            "Filtering, sorting and paging",
+            "Reading API errors",
+        ],
+        "rich_content": (
+            "Every customer has a REST API at `https://<customer>.dataloy.com/ws/rest/`, authenticated with OAuth2 client credentials through Auth0. Public docs: [api.dataloy.com](https://api.dataloy.com); live field schema: [dataloy-systems.stoplight.io](https://dataloy-systems.stoplight.io).\n"
+            "\n"
+            "## Authentication\n"
+            "\n"
+            "- POST `client_id`, `client_secret`, `audience` and `grant_type=client_credentials` to the token URL. Audience is `https://dataloy` for production and `https://dataloy.dev` for test. Tokens last 24 hours: cache and reuse them.\n"
+            "- A token maps to a VMS user through `TBL_USER_AUTH0`. If that row is missing you get \"User not valid.\" even with a valid token.\n"
+            "- The **customer's admin** creates M2M users in Setup › M2M users (API security group). Support never creates them and never sends secrets.\n"
+            "- API calls are logged in `TBL_API_CALL` and purged after 100 days.\n"
+            "\n"
+            "## Conventions\n"
+            "\n"
+            "- `/Entity` to list or create, `/Entity/{key}` to read, update (PUT, partial) or delete. Every object has `key` (its database id) and `self`.\n"
+            "- Since 8.0 lists return only `key` and `self`: add a `fields` header for more.\n"
+            "- Filter: `?filter=voyageHeader.referenceNo(EQ)E54E114`. Operators include EQ, NE, GT, LT, IN, NOTIN, LK, LKIC, NULL, NOTNULL. Repeat `filter` to AND them.\n"
+            "- Sort `?sort=field(AS|DS)`; page with `pageNumber` and `limit`; header `noCount: YES` skips the total count.\n"
+            "- Master data is deactivated with `isObjectActive:false`, not deleted.\n"
+            "- History of any object: the `AuditLog` endpoint.\n"
+            "\n"
+            "## Webhooks\n"
+            "\n"
+            "`WebhookSubscription` fires on create, update or delete (`Resource.C|U|D`). The receiver must answer 2xx; after 5 failures the subscription is deactivated for good and must be recreated.\n"
+            "\n"
+            "## The seven integration APIs\n"
+            "\n"
+            "Accounting (invoices and accruals out, payments and exchange rates in), Schedule, Bunker Order, Service Order, Vessel Report, Bunker Consumption, Market Index.\n"
+            "\n"
+            "## Error lookup\n"
+            "\n"
+            "| Response | First check |\n"
+            "|---|---|\n"
+            "| 401 Missing authentication. | No Authorization header |\n"
+            "| 401 Token expired. | The client should cache and renew the token |\n"
+            "| 401 Audience not valid. / Signature not valid. | Usually a production token used on test, or the other way round |\n"
+            "| 401 User not valid. | No `TBL_USER_AUTH0` row for the M2M user, typical after a Test refresh. Development-approved insert, then restart. |\n"
+            "| User does not have access to the endpoint … | The user's group lacks that permission; the customer admin adjusts roles |\n"
+            "| 400 with a business message | Validation in the business logic, for example \"Downtimes/deviations must be connected to a voyage\" = an orphan downtime |\n"
+            "| List returns only key and self | Not an error: add a `fields` header |\n"
+            "\n"
+            "## Postman or Bruno\n"
+            "\n"
+            "- Environment variables: `baseUrl`, `audience`, token URL. Use the collection-level OAuth2 client-credentials helper so the token is cached.\n"
+            "- Start with the open `GET {{baseUrl}}/dataloy/info`, then `GET /Currency?filter=currencyCode(EQ)USD` to prove auth works.\n"
+            "- Treat production as read-only: GET only unless development asks for a specific write."
+        ),
+    },
+    {
+        "title": "Database: schema, queries and safe practice",
+        "type": "a", "dur": 6, "prod": "vms",
+        "description": "Key tables, master data, the rules for read-only SQL and ready-made query templates.",
+        "learn_items": [
+            "How the key tables join",
+            "The read-only rules and the write procedure",
+            "Query templates for common checks",
+        ],
+        "rich_content": (
+            "Each customer environment is an Oracle schema of about 500 tables. Support reads; development decides every write.\n"
+            "\n"
+            "## Naming\n"
+            "\n"
+            "- `TBL_*`: transactional and configuration tables (415). `XTBL_*`: shared reference data (79), such as `XTBL_PORT` and `XTBL_CURRENCY`. Ports are central master data: never fix one customer by editing port rows.\n"
+            "- `<TABLE>_ID` primary keys, `*_ID` foreign keys, `IS_*` 0/1 flags, `*_FIXED` a user-locked value.\n"
+            "- `TBL_ANY` is the base row of every object: `ANY_ID` (the object id and API `key`), `CREATED_DATE`, `CREATED_BY_ID`, `CHANGED_DATE`, `CHANGED_BY_ID`.\n"
+            "- Field history: `TBL_AUDIT_LOG`. Settings: `TBL_DATALOY_PROPERTY`. Version: `TBL_SYSTEM`.\n"
+            "\n"
+            "## Key tables and how they join\n"
+            "\n"
+            "| Table | What it holds | Join |\n"
+            "|---|---|---|\n"
+            "| TBL_VOYAGE_HEADER | Voyage reference (`REFERENCE_NO`), status, dates | `VOYAGE_ID` → TBL_VOYAGE |\n"
+            "| TBL_VOYAGE | Vessel, TC in, currency, calculated results | Has no VOYAGE_HEADER_ID: join `vh.voyage_id = v.voyage_id` |\n"
+            "| TBL_PORT_CALL | Sequence, port, reason, port cost | `VOYAGE_ID`; dates come from event logs |\n"
+            "| TBL_EVENT_LOG, TBL_EVENT | ARR, BRT, UBRT, DEP dates | via TBL_PORT_CALL_HAS_EVENT_LOG |\n"
+            "| TBL_ROB | Remaining on board per fuel per event (7.0 model) | `EVENT_LOG_ID` |\n"
+            "| TBL_CARGO, TBL_CARGO_PORT | Cargo, quantities, laytime per port | Cargo port's port call column is `PC_ID` |\n"
+            "| TBL_OFFHIRE | \"Downtime\" in the UI | `VOYAGE_HEADER_ID` (null = orphan) |\n"
+            "| TBL_SERVICE_ORDER, _LINE | Port agency orders, currency, exchange rate, estimate/revised/final amounts | `PORT_CALL_ID` |\n"
+            "| TBL_DOCUMENT, _LINE | Invoices, credit notes, accruals | The voyage is on the lines, not the document |\n"
+            "| TBL_STATUS_TYPE, _CLASS | Every status code (voyage, invoicing, laytime) | `STATUS_TYPE_ID` |\n"
+            "| TBL_USER, TBL_USER_AUTH0 | Users, M2M flag, Auth0 link | `USER_ID` |\n"
+            "| TBL_TC, TBL_TC_HAS_VOYAGE | Time charter contracts | TC In via `TBL_VOYAGE.TC_ID_IN` |\n"
+            "\n"
+            "Useful packages: `voyage_accrual_pkg` and the other accrual packages, `VES_INVOICE`, `VOYCAL`. Read a package on a tenant with `SELECT text FROM user_source WHERE name = 'VOYAGE_ACCRUAL_PKG' ORDER BY line;`. Accrual functions swallow errors and return 0, so a zero accrual is not proof of no data.\n"
+            "\n"
+            "## Master data\n"
+            "\n"
+            "Customers set up their own master data, in this order: companies, business units, vessel types, vessels, business partners, then accounts, banks, payment and baseline terms, then commodities, events, routes and services. Sedna maintains ports, restricted areas, distances, bunker categories, security roles, GHG limits and ice classes, and provides default laytime terms. Many \"can't invoice\" tickets trace to missing master data, such as Payment Terms 2 and Baseline Term 2 on a cargo. See the [Sedna VMS Master Data Guide](https://docs.google.com/document/d/18kmf3gHnaKT9OAbkjA39fcwpUIPYwK_ikF3Xg4iNkUY/edit?tab=t.0).\n"
+            "\n"
+            "## Rules\n"
+            "\n"
+            "1. SELECT only. Start every script with `SELECT user FROM dual;` and a header with the ticket key and \"READ-ONLY\".\n"
+            "2. Filter by what the customer sees: voyage reference, cargo reference, document number, user code.\n"
+            "3. LEFT JOIN lookups, always ORDER BY, and `FETCH FIRST n ROWS ONLY` (Oracle has no LIMIT).\n"
+            "4. Check every column against the Cayenne map or `user_tab_columns` before you send a query. An older customer version may lack newer columns.\n"
+            "5. Never select Auth0 client ids into a ticket: compare them with CASE.\n"
+            "6. **Writes only with development's approval**, in this order: dry run (SELECT the exact rows) → backup table → change with the same WHERE → check counts → COMMIT or ROLLBACK, keeping an undo statement. Never zero-fill customer master data to get past an error.\n"
+            "\n"
+            "> **A real trap:** a query written in December joined `tbl_voyage_header` on `v.voyage_header_id`, which doesn't exist. Validate columns before you send.\n"
+            "\n"
+            "## Query templates\n"
+            "\n"
+            "Replace `:ref` with the voyage reference. Checked against the 8.35.1 schema.\n"
+            "\n"
+            "```\n"
+            "-- Find a voyage by reference\n"
+            "SELECT vh.voyage_header_id, vh.voyage_id, vh.reference_no, ves.vessel_name,\n"
+            "       st.status_type_code, vh.voyage_start_date, vh.voyage_end_date, v.is_tc\n"
+            "FROM tbl_voyage_header vh\n"
+            "JOIN tbl_voyage v            ON v.voyage_id = vh.voyage_id\n"
+            "LEFT JOIN tbl_vessel ves     ON ves.vessel_id = v.vessel_id\n"
+            "LEFT JOIN tbl_status_type st ON st.status_type_id = vh.voyage_status_id\n"
+            "WHERE vh.reference_no = :ref;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- Port calls with arrival and departure from the event logs\n"
+            "SELECT pc.port_call_id, pc.port_call_sequence, p.port_name, r.reason_for_call,\n"
+            "       MAX(CASE WHEN e.event_code = 'ARR' THEN el.event_log_date END) AS arrival,\n"
+            "       MAX(CASE WHEN e.event_code = 'DEP' THEN el.event_log_date END) AS departure\n"
+            "FROM tbl_port_call pc\n"
+            "JOIN tbl_voyage_header vh ON vh.voyage_id = pc.voyage_id\n"
+            "LEFT JOIN xtbl_port p ON p.port_id = pc.port_id\n"
+            "LEFT JOIN tbl_reason_for_call r ON r.reason_for_call_id = pc.reason_for_call_id\n"
+            "LEFT JOIN tbl_port_call_has_event_log pce ON pce.port_call_id = pc.port_call_id\n"
+            "LEFT JOIN tbl_event_log el ON el.event_log_id = pce.event_log_id\n"
+            "LEFT JOIN tbl_event e ON e.event_id = el.event_id\n"
+            "WHERE vh.reference_no = :ref\n"
+            "GROUP BY pc.port_call_id, pc.port_call_sequence, p.port_name, r.reason_for_call\n"
+            "ORDER BY pc.port_call_sequence;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- Service orders and lines on a voyage's port calls\n"
+            "SELECT p.port_name, so.external_reference_no, cur.currency_code, so.exchange_rate,\n"
+            "       st.status_type_code, sc.service_code, sol.amount_estimate, sol.amount_revised,\n"
+            "       sol.amount_final, sol.is_owners_cost, sol.is_charterers_cost\n"
+            "FROM tbl_service_order so\n"
+            "JOIN tbl_port_call pc ON pc.port_call_id = so.port_call_id\n"
+            "JOIN tbl_voyage_header vh ON vh.voyage_id = pc.voyage_id\n"
+            "LEFT JOIN xtbl_port p ON p.port_id = pc.port_id\n"
+            "LEFT JOIN xtbl_currency cur ON cur.currency_id = so.currency_id\n"
+            "LEFT JOIN tbl_status_type st ON st.status_type_id = so.status_id\n"
+            "LEFT JOIN tbl_service_order_line sol ON sol.service_order_id = so.service_order_id\n"
+            "LEFT JOIN tbl_service_code sc ON sc.service_code_id = sol.service_code_id\n"
+            "WHERE vh.reference_no = :ref\n"
+            "ORDER BY pc.port_call_sequence, so.external_reference_no;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- Orphan downtimes (no voyage) and who created them\n"
+            "SELECT o.offhire_id, o.offhire_start_date, o.offhire_end_date, o.start_port_call_id,\n"
+            "       vhs.reference_no AS start_pc_voyage, a.created_date, u.user_code AS created_by\n"
+            "FROM tbl_offhire o\n"
+            "LEFT JOIN tbl_port_call pcs ON pcs.port_call_id = o.start_port_call_id\n"
+            "LEFT JOIN tbl_voyage_header vhs ON vhs.voyage_id = pcs.voyage_id\n"
+            "LEFT JOIN tbl_any a ON a.any_id = o.offhire_id\n"
+            "LEFT JOIN tbl_user u ON u.user_id = a.created_by_id\n"
+            "WHERE o.voyage_header_id IS NULL\n"
+            "ORDER BY a.created_date DESC NULLS LAST;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- User or M2M Auth0 link check (doesn't print the client id)\n"
+            "SELECT u.user_id, u.user_code, u.is_m2m, u.last_login_date,\n"
+            "       CASE WHEN u.auth0_user_id IS NULL THEN 'none on user' ELSE 'set on user' END AS user_auth0,\n"
+            "       COUNT(a.user_auth0_id) AS auth0_link_rows\n"
+            "FROM tbl_user u\n"
+            "LEFT JOIN tbl_user_auth0 a ON a.user_id = u.user_id\n"
+            "WHERE UPPER(u.user_code) LIKE UPPER(:code_pattern)\n"
+            "GROUP BY u.user_id, u.user_code, u.is_m2m, u.last_login_date, u.auth0_user_id;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- Invoice lines for a voyage\n"
+            "SELECT d.document_no, dt.document_type, st.status_type_code AS invoicing_status,\n"
+            "       d.document_date, bp.business_partner_name, dl.document_amount AS line_amount,\n"
+            "       dl.cargo_id, dl.port_call_id, dl.offhire_id, dl.tc_id\n"
+            "FROM tbl_document_line dl\n"
+            "JOIN tbl_document d ON d.document_id = dl.document_id\n"
+            "JOIN tbl_voyage_header vh ON vh.voyage_id = dl.voyage_id\n"
+            "LEFT JOIN tbl_document_type dt ON dt.document_type_id = d.document_type_id\n"
+            "LEFT JOIN tbl_status_type st ON st.status_type_id = d.invoicing_status_id\n"
+            "LEFT JOIN tbl_business_partner bp ON bp.business_partner_id = d.business_partner_id\n"
+            "WHERE vh.reference_no = :ref\n"
+            "ORDER BY d.document_date, d.document_id;\n"
+            "```\n"
+            "\n"
+            "```\n"
+            "-- Who changed a field, and when\n"
+            "SELECT TO_CHAR(al.action_time,'YYYY-MM-DD HH24:MI:SS') AS at, f.field_name,\n"
+            "       al.old_value, al.new_value, u.user_code\n"
+            "FROM tbl_audit_log al\n"
+            "LEFT JOIN xtbl_field f ON f.field_id = al.field_id\n"
+            "LEFT JOIN tbl_user u ON u.user_id = al.user_id\n"
+            "WHERE al.source_id = :object_id\n"
+            "ORDER BY al.action_time;\n"
+            "```"
+        ),
+    },
+    {
+        "title": "How support works: SLAs, Jira and upgrades",
+        "type": "a", "dur": 7, "prod": "vms",
+        "description": "The current VMS support process: who replies, the SLA, Jira DSD statuses, the ticket lifecycle and upgrades.",
+        "learn_items": [
+            "Support replies where it can; reassign to a named person",
+            "The SLA and Jira DSD statuses",
+            "How an upgrade goes from ticket to done",
+        ],
+        "rich_content": (
+            "## The rule: support replies where it can\n"
+            "\n"
+            "From the Customer Support site (How VMS support works, Nov 2026): support replies where it can. When the answer needs someone else, support reassigns the ticket to a **named person**, who replies to the customer directly and owns it until it is resolved.\n"
+            "\n"
+            "- **1 Raised**: The customer emails or uses the portal. It becomes a DSD ticket with a severity of 1, 2 or 3 (1 is the most serious).\n"
+            "- **2 Triage**: New tickets wait in the **Untriaged** queue, support's front door. Claude adds a first-line comment: likely cause, what it checked, a suggested next step and reply. A support agent then picks the ticket up.\n"
+            "- **3 Support replies**: The agent replies and moves the ticket between Waiting for support, Waiting for customer and Resolved.\n"
+            "- **4 Reassign**: Needs someone outside support? Assign it to a named person with a comment on what you checked and what you need. Not a team, not a queue.\n"
+            "- **5 Owner replies**: Whoever the ticket is assigned to answers the customer directly and keeps it until resolved. Support doesn't relay the answer.\n"
+            "- **6 Fix, if needed**: A fix becomes a ticket in the VMS engineering project, where product prioritises it.\n"
+            "- **7 Resolved**: Jira warns before initial-response and follow-up SLAs are breached, chases customers who go quiet, and closes tickets that stay silent.\n"
+            "\n"
+            "**P1 and P2 incidents:** the incident manager opens a Slack channel, an on-call engineer leads the investigation, and each squad nominates someone to help. P1 tickets are mirrored in `#vms-jira-support-p1`.\n"
+            "\n"
+            "**Slack:** `#vms-jira-support-feed` (every ticket), `#vms-jira-support-p1` (P1 tickets), `#vms-support-discussion` (ask the VMS support team).\n"
+            "\n"
+            "## What is changing\n"
+            "\n"
+            "|  | Today | Where we are heading |\n"
+            "|---|---|---|\n"
+            "| Who replies | Whoever the ticket is reassigned to | Support replies with a correct answer first time; reassign only when truly needed |\n"
+            "| Answers | Individual knowledge and help from engineering | Runbooks and support articles, with Claude drafting first answers |\n"
+            "| Severity | Priority and severity used interchangeably | One S1–S3 scale across products (definitions still being agreed) |\n"
+            "| Platform | VMS in Jira Service Desk, Email in Zendesk | Salesforce Service Cloud, confirmed |\n"
+            "\n"
+            "## The original SLA\n"
+            "\n"
+            "The Dataloy SLA in Confluence commits to response times, not resolution times, on four levels. Severity 1 is handled around the clock; the rest run on Norwegian business hours, Monday to Friday 08:00–16:00 CET, excluding Norwegian public holidays. The current process uses three levels; if you're unsure which fits, ask the support team.\n"
+            "\n"
+            "| Severity | Meaning | First response | Follow-up |\n"
+            "|---|---|---|---|\n"
+            "| 1 | Production down or data lost, no workaround | 1 hour, 24/7 | 4 hours |\n"
+            "| 2 | Works, but severely reduced, with business impact | 2 business hours | 1 business day |\n"
+            "| 3 | Partial, non-critical loss, or an easy workaround | 4 business hours | 2 business days |\n"
+            "| 4 | Question, cosmetic or documentation issue | 4 business hours | 5 business days |\n"
+            "\n"
+            "Source: SLA (DKB) and Maintenance and Support Services (SUPPORT) pages in Confluence. Sedna Ops tracks the Jira \"Initial Response\" SLA: about 36% of tickets breached it over the last year, so APAC hours matter.\n"
+            "\n"
+            "## What support covers\n"
+            "\n"
+            "**In scope:** incidents and troubleshooting, root cause analysis, help with installs and upgrades, bug reports, configuration guidance. **Billable:** customisation, integrations, training, OS and database administration, user administration, Test environment upgrades, and a PROD→TEST data refresh (2 consultancy hours, NOK 4,500, confirmed before booking).\n"
+            "\n"
+            "## Jira DSD\n"
+            "\n"
+            "| Status | Meaning |\n"
+            "|---|---|\n"
+            "| Waiting for support | The ball is with us |\n"
+            "| Waiting for customer | A public reply moves it here automatically; an automation closes it if the customer never answers |\n"
+            "| Defect / Enhancement submitted | Waiting on a linked VMS development issue |\n"
+            "| Critical Defect Submitted | Urgent defect with development |\n"
+            "| Pending Upgrade | The fix is in a newer version; counts as done |\n"
+            "| Resolved | Closed, with a resolution (Done, Duplicate…) |\n"
+            "\n"
+            "- Priority holds the severity (1–4). Internal notes are for agents; public replies notify the customer.\n"
+            "- Email replies to a ticket sometimes create new \"Re:\" tickets: close them as Duplicate and link them to the original.\n"
+            "- Escalate to development by linking the DSD case to a **VMS** project issue. Search VMS for an existing bug first: if one matches, link it, tell the customer it's planned for version X, and set Pending Upgrade.\n"
+            "- When an internal note asks a colleague something, assign the ticket to them and post the note last.\n"
+            "- Stale = Waiting for support with no update for 2+ working days.\n"
+            "\n"
+            "## The ticket lifecycle in seven steps\n"
+            "\n"
+            "1. Triage and classify. Write one sentence: \"Customer X in area Y cannot do Z; expected A, actual B.\"\n"
+            "2. Agree what \"done\" looks like.\n"
+            "3. Search before escalating: earlier DSD tickets, VMS bugs, internal notes, docs.\n"
+            "4. Resolve, or continue.\n"
+            "5. Keep investigation notes as you go.\n"
+            "6. Escalate with full context: if the person has to ask \"what did you try?\", it wasn't complete.\n"
+            "7. Document the resolution in an internal note, so the next person can solve it from the note alone.\n"
+            "\n"
+            "## Upgrades, from ticket to done\n"
+            "\n"
+            "From the upgrades manual (\"Upgrade Ticket steps\"):\n"
+            "\n"
+            "1. **Intake.** Customer requests land in the **Untriaged Upgrades and Installations (SYS)** queue. When a support ticket needs an upgrade, create one at support.dataloy.com with request type **Upgrades and Installations** and the customer's Atlassian profile as reporter (copy it from the original ticket).\n"
+            "2. **Triage.** Read the context and urgency; check the calendar for DevOps availability and build time.\n"
+            "3. **Why upgrade?** Look at linked bugs and stories to find the fix version that holds the resolution.\n"
+            "4. **Latest patch.** Search `fixVersion = 8.9.` and scroll the list: the latest patch in the series is the default. Ask DevOps for a newer build only if later fixes matter and there's time.\n"
+            "5. **Other Pending Upgrade tickets.** `status = \"Pending Upgrade\" AND resolution = Unresolved ORDER BY cf10047` (cf10047 is the Customer field). Decide whether a higher version covers them too, given the customer's testing habits and our risk appetite, and record the reason in an internal comment.\n"
+            "6. **Fixes in the target version.** Done = check it's in the build. Merge request = ask for it to be merged if it matters to this customer. To do = not in this build.\n"
+            "7. **Build and schedule.** Only schedule once the version is built. Suggest the slot to the customer, add it to the calendar as TENT, watch the ticket.\n"
+            "8. **Fill the fields only after the customer confirms.** Filling Customer, Fix version and Assignee triages the ticket out of Untriaged, where it's easy to forget. Then set the calendar entry to CONF and add the DevOps engineer.\n"
+            "9. **After the upgrade.** Check the deployed version and the expected fixes, then resolve with a summary.\n"
+            "\n"
+            "- Avoid 12:00–12:45. After-hours upgrades are billable (about EUR 200 per technical consultancy hour, confirmed with the customer first) except for Enterprise Edition customers, who get three free a year. Ask in the DevOps channel who is available.\n"
+            "- Some customers need extra participants on every upgrade ticket (for example SMT, Klaveness, SFL, Oslo Bulk, Dava): see the participant table in the manual. When in doubt, look at their previous upgrade tickets.\n"
+            "- Stages in Sedna Ops: Requested → DevOps approval → Customer confirmed → Scheduled → In progress → Verified done. Both DevOps and the customer confirm before anything runs.\n"
+            "- Test first. Dataloy sets the slot, normally 11:30 CET; Test slots can be the next working day. For Prod, the customer tells us when they're ready.\n"
+            "- Customer wording stays vague: the date and time, that users may notice a brief interruption, and that we'll confirm on the ticket. No \"save your work\" or \"log out\".\n"
+            "- Only offer commercial versions (see \"Versions: why every customer is different\")."
+        ),
+    },
+    {
+        "title": "How support diagnoses an issue",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Answer from evidence before asking a developer: a step-by-step method.",
+        "learn_items": [
+            "Writing the problem sentence",
+            "Where to look, in order",
+            "When to bring in a developer",
+        ],
+        "rich_content": (
+            "Answer from evidence before asking a developer. Most questions about how VMS behaves can be settled from the live version, existing bugs, the docs, the code at the customer's version and read-only SQL.\n"
+            "\n"
+            "1. **Write the problem sentence.** If you can't, ask the customer one clear question.\n"
+            "2. **Check the live version** on `/ws/rest/dataloy/info/` for the right environment.\n"
+            "3. **Search Jira**: earlier DSD tickets from the same customer, and VMS bugs on the same symptom.\n"
+            "4. **Read the docs**: [docs.dataloy.com](https://docs.dataloy.com) for how things work, release notes for what changed. Add `.md` to any page for plain text.\n"
+            "5. **Read the code at the customer's version**, read-only: clone the release tag of `vms` (web) or `dataloy-platform` (backend, PL/SQL in `all_source.sql`). Error messages and greyed-out fields usually trace to one rule.\n"
+            "6. **Run read-only SQL** to confirm the data (see \"Database: schema, queries and safe practice\").\n"
+            "7. **Check health and logs** if it looks like an environment problem (see \"Server admin and app health\").\n"
+            "8. **Decide the type**: how-to, configuration, data, known defect, new defect or upgrade.\n"
+            "9. **Challenge your reply** before sending (\"devil's advocate\"): test every claim against the evidence, remove anything unverified, and check that it answers the customer's last message.\n"
+            "10. **Document** the outcome in an internal note.\n"
+            "\n"
+            "Bring in a developer only for changes, fixes, or what the code can't settle, and ask a narrow question."
+        ),
+    },
+    {
+        "title": "Playbooks from real cases",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Patterns that come back again and again, each with what to do.",
+        "learn_items": [
+            "Restarts, upgrades and known bugs",
+            "Login, M2M and Java client errors",
+            "Greyed-out fields, orphan downtimes and master data",
+        ],
+        "rich_content": (
+            "Patterns that come back again and again, each with what to do.\n"
+            "\n"
+            "\"It's slow, can you restart?\"\n"
+            "\n"
+            "Authorised staff restart. The reply only confirms the restart and asks the customer to test. No diagnostic questions.\n"
+            "\n"
+            "Upgrade request\n"
+            "\n"
+            "Follow the upgrades manual (see \"How support works: SLAs, Jira and upgrades\"): latest patch in the series, check other Pending Upgrade tickets, schedule only once built, fill the fields after the customer confirms. Test first; keep the wording vague; the customer says when they're ready for Prod.\n"
+            "\n"
+            "Bug that development already knows\n"
+            "\n"
+            "Link the VMS bug, tell the customer it matches a known issue planned for version X, and set Pending Upgrade. Close once the fix is in their live version.\n"
+            "\n"
+            "M2M \"User not valid.\" after a Test refresh\n"
+            "\n"
+            "The `TBL_USER_AUTH0` row is missing. Confirm with the check query; the insert and restart need development's approval.\n"
+            "\n"
+            "\"Wrong username or password\"\n"
+            "\n"
+            "Auth0 rejected the login before VMS was reached. Look at the user in Auth0, not the database.\n"
+            "\n"
+            "New M2M user wanted\n"
+            "\n"
+            "The customer's admin creates it in Setup › M2M users. Support never creates M2M users or sends secrets.\n"
+            "\n"
+            "Java client login error (NullPointerException at RmiServiceFactory)\n"
+            "\n"
+            "A client-side Java problem. Check the environment is live yourself, then the customer updates Java and restarts the client.\n"
+            "\n"
+            "Java client map or Distance Table problems\n"
+            "\n"
+            "The embedded map in the Java client is limited. Explain the desktop vs web versions, and that the lasting fix is moving to Web.\n"
+            "\n"
+            "\"Downtimes/deviations must be connected to a voyage\"\n"
+            "\n"
+            "An orphan downtime (`TBL_OFFHIRE.VOYAGE_HEADER_ID` null), often copied with a voyage. Find it with the orphan query; development removes it.\n"
+            "\n"
+            "Confirm greyed out when assembling a freight invoice\n"
+            "\n"
+            "Payment Terms 2 and Baseline Term 2 are missing on the cargo. The customer fills them in, then assembles again.\n"
+            "\n"
+            "Measurement or Booked Quantity greyed out on a cargo\n"
+            "\n"
+            "Locked when ports other than the first load and first discharge port carry a quantity, or the cargo has sub-cargoes. Set those ports to 0, change the measurement, re-enter quantities. The change doesn't convert figures.\n"
+            "\n"
+            "Port cost on the card differs from the service orders\n"
+            "\n"
+            "The card converts each line with the service order's exchange rate; the table adds raw amounts. Compare currencies and rates on the orders.\n"
+            "\n"
+            "Offhire or laytime rounding pennies\n"
+            "\n"
+            "Fixed by VMS-26636 from 8.34.3. Check the customer's version, then offer the upgrade.\n"
+            "\n"
+            "Port or terminal missing\n"
+            "\n"
+            "First check it doesn't exist under another name or LOCODE. Only Bernhard Hafting adds ports and terminals; keep the note to one line.\n"
+            "\n"
+            "Accrual or capitalisation questions\n"
+            "\n"
+            "Answer from `voyage_accrual_pkg` and the customer's own figures first. A developer only for changes.\n"
+            "\n"
+            "E-invoicing (EHF, Peppol)\n"
+            "\n"
+            "No native output: PDF only, invoice data via the API, and log the idea at ideas.dataloy.com.\n"
+            "\n"
+            "Feature request\n"
+            "\n"
+            "The customer logs it at ideas.dataloy.com. Product feedback notes go to the product manager.\n"
+            "\n"
+            "Data refresh from Prod to Test\n"
+            "\n"
+            "2 consultancy hours, NOK 4,500. Confirm with the customer before booking."
+        ),
+    },
+    {
+        "title": "Who to route to",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Which team owns which module, and how to write the internal note.",
+        "learn_items": [
+            "The development teams and what they own",
+            "DevOps, Customer Success and product",
+            "How an internal note to a developer is written",
+        ],
+        "rich_content": (
+            "Pick the team by module, then confirm the current members in Sedna Ops › Tools › Teams & Routing before you message anyone: people have moved on recently.\n"
+            "\n"
+            "| Who | Owns |\n"
+            "|---|---|\n"
+            "| Aliens (PM Bernhard Hafting, EL Ilona Belevica) | Port calls, voyages, broker commissions, claims, business partners, exchange rates, ports, EU ETS and FuelEU, bunker orders, laytime calculations, service orders, vessel reports; the Distance Table and Distances API |\n"
+            "| Visions | Framework (cache, webhooks, API, security), attachments, audit log, comments, login, setup (M2M users, roles, users), notifications, widgets |\n"
+            "| Rockets League (PM Vilde Martine Færøy) | Cargoes, vessels, COA, market indices, TC contracts, accruals, bunker transactions, invoices, accounts, SOA, downtimes, budgets, fleet plans, scenarios, legacy reports |\n"
+            "| DevOps (Martin Fure, Elias Hjellestad) | Environments, infrastructure, old-infrastructure restarts, access |\n"
+            "| Bernhard Hafting | Adding ports and terminals (only he can) |\n"
+            "| Customer Success (Head: Charlie Gifford; VP Customer Operations: Jacob Koch Blicher) | Commercial and account questions, renewals, licences, Java-to-Web moves. Customer managers: Grace Shields, Kjersti Hartvedt, Stina Möller, Edward Piniqi. Regional CSMs: Angelos Otzakou, Musthafa Valathel, Jonathan Chua. Education: Nikos Gkamaris, Nassia Katroutsou. |\n"
+            "| Product manager | Product feedback (customers log ideas themselves) |\n"
+            "\n"
+            "**Internal notes** are one short, friendly paragraph: what the customer sees, where it works, what you checked, then \"Can you please have a look?\". Don't tell developers it's a bug; describe it and let them decide."
+        ),
+    },
+    {
+        "title": "Communication rules",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "What goes in, and stays out of, every customer reply and internal note.",
+        "learn_items": [
+            "Continuing the thread",
+            "What never goes to a customer",
+            "How to word unreleased fixes",
+        ],
+        "rich_content": (
+            "- Replies continue the thread: answer the customer's last message, and acknowledge and apologise for a misstep or a delay.\n"
+            "- No infrastructure details to customers: no shared servers, databases or containers.\n"
+            "- Never name competitors or third-party vendors in customer replies or documents.\n"
+            "- Never put credentials in Jira or email. Never send M2M secrets.\n"
+            "- Don't mention one customer to another.\n"
+            "- Upgrade notices stay vague; Dataloy sets the slots.\n"
+            "- Say \"planned for version X\" for unreleased fixes, never \"fixed in X\".\n"
+            "- Don't promise dates or versions you haven't confirmed.\n"
+            "- Internal notes: one brief paragraph, descriptive, not diagnostic."
+        ),
+    },
+    {
+        "title": "Customers and the APAC view",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "Which customers raise tickets in Asian hours, and where each customer is hosted.",
+        "learn_items": [
+            "APAC ticket volumes",
+            "Asia-timed customers",
+            "Hosting and versions per customer",
+        ],
+        "rich_content": (
+            "About 70 accounts use VMS. Over a year, 42% of DSD tickets arrived in Singapore office hours, but most of that overlaps the European morning. The tickets only an APAC-hours agent would see first, 09:00–15:00 SGT, are about 8.5%: roughly 23 a month.\n"
+            "\n"
+            "## Customers whose tickets are Asia-timed\n"
+            "\n"
+            "| Customer | Own tickets in SGT hours | Before Europe wakes | Note |\n"
+            "|---|---|---|---|\n"
+            "| Dava (formerly Pacmar) | 97% | 25 a year | Old infrastructure |\n"
+            "| SFL | 86% | 9 | Test environment hosted in Singapore |\n"
+            "| Navalis | 76% | 16 | Old infrastructure |\n"
+            "| Safeen Invictus | 69% | 8 | Hosted in Singapore (prod and test) |\n"
+            "| Klaveness | 61% | 37 | Self-hosted; biggest early-hours volume |\n"
+            "| SMT Shipping | 52% | 12 | Old infrastructure |\n"
+            "| Hudson Shipping | 26% | 8 | New infrastructure |\n"
+            "\n"
+            "From Sedna Ops ticket data, 23 Oct 2025 to 23 Oct 2026. 41% of tickets have no organisation set, so the real numbers are higher.\n"
+            "\n"
+            "## Hosting and versions\n"
+            "\n"
+            "| Customer | Infra | Prod | Test | Client |\n"
+            "|---|---|---|---|---|\n"
+            "| Authentic Carriers | Old | 8.33.1 | – | Web |\n"
+            "| Breadbox Shipping | New | 8.35.1 | 8.35.1 | Web |\n"
+            "| COE Shipping | Old | 8.33.1 | 8.32.1 | Web |\n"
+            "| Costamare Bulkers | New | 8.28.7 | 8.36.2 | Web |\n"
+            "| Dava (Pacmar) | Old | 8.29.3 | – | Web |\n"
+            "| Drax | Old | 8.23.3 | 8.23.3 | Web |\n"
+            "| Garland Shipping | New | 8.33.1 | 8.33.1 | Web |\n"
+            "| Gearbulk Norway | Old | 8.23.4 | 8.33.1 | Web |\n"
+            "| Golden Ocean | Old | 8.17.2 | 8.17.0 | Web |\n"
+            "| Harren Bulk | Old | 8.30.3 | 8.2.1 | Web |\n"
+            "| Hudson Shipping | New | 8.28.7 | 8.34.1 | Web |\n"
+            "| JT Cement | Old | 8.33.1 | 8.18.1 | Web |\n"
+            "| Klaveness | Self-hosted | 8.32.1 | 8.32.1 | Web |\n"
+            "| KGJS | Old | 8.30.3 | 8.10.4 | Web |\n"
+            "| Millenary Shipping | Old | 8.20.2 | 8.20.0 | Web |\n"
+            "| Misje Rederi | Old | 8.25.4 | 8.9.3 | Web |\n"
+            "| NAT Chartering | Old | 6.46.21 | 8.14.2 | Java |\n"
+            "| Navalis | Old | 8.29.3 | 8.25.0 | Web |\n"
+            "| Navesco | Old | 6.46.20 | – | Java |\n"
+            "| Navigare | Old | 8.11.2 | 8.31.6 | Web |\n"
+            "| Nedbulk | New | 8.21.0 | – | Web |\n"
+            "| Northern Lights | Old | 8.27.2 | 8.27.2 | Web |\n"
+            "| OMV Downstream | New | 8.28.1 | 8.28.1 | Web |\n"
+            "| OceanEXL | New | 8.27.1 | 8.21.0 | Web |\n"
+            "| Oslo Bulk | Old | 8.33.1 | 8.33.1 | Web |\n"
+            "| Peak | Old | 8.34.2 | 8.30.4 | Web |\n"
+            "| Range Shipping | New | 8.30.1 | – | Web |\n"
+            "| Roshco | New | 8.33.1 | – | Web |\n"
+            "| SFL | Old | 8.25.3 | 8.25.0 | Web |\n"
+            "| SMT Shipping | Old | 8.33.4 | 8.35.1 | Web |\n"
+            "| Safeen Invictus | New | 8.31.8 | 8.18.2 | Web |\n"
+            "| Saga Welco | Old | 8.30.4 | 8.30.1 | Web |\n"
+            "| Sea Tank | New | 8.32.1 | 8.16.5 | Web |\n"
+            "| Seapeak | New | 8.16.7 | 8.31.4 | Web |\n"
+            "| Seatrans | Old | 8.32.2 | 8.32.2 | Web |\n"
+            "| Silver Sea | New | 8.32.1 | 8.32.1 | Web |\n"
+            "| Solvang | Old | 8.34.2 | 8.34.2 | Web |\n"
+            "| Spliethoff | Old | 8.31.8 | 8.31.3 | Web |\n"
+            "| Stena | Old | 8.33.1 | 8.34.2 | Web |\n"
+            "| Ultrabulk | New | 8.32.1 | 8.29.0 | Web |\n"
+            "| Utkilen | Old | 8.7.9 | 8.33.1 | Web |\n"
+            "| Histria (Dubhe) | Old | 6.46.19 | – | Java |\n"
+            "\n"
+            "Snapshot from Sedna Ops (tenant checks between Aug and Dec 2026). Always check the live version before you quote one."
+        ),
+    },
+    {
+        "title": "Sedna Ops, our support app",
+        "type": "a", "dur": 4, "prod": "vms",
+        "description": "The internal app support runs from, and a typical start of day.",
+        "learn_items": [
+            "What each area of Sedna Ops is for",
+            "A typical start of day",
+            "Getting added to the roster",
+        ],
+        "rich_content": (
+            "Sedna Ops is the internal app support runs from. It's built around the ticket and who has the ball, and polls Jira DSD every 5 minutes.\n"
+            "\n"
+            "| Area | What you use it for |\n"
+            "|---|---|\n"
+            "| My Desk | Open tickets in lanes: Me, Unassigned, DevOps, Dev, Customer, CSM briefing, Escalated |\n"
+            "| Operations | The upgrade pipeline with two-party confirmation, migrations, SSO |\n"
+            "| Upgrade Runner | Runs only approved `aws-util` scripts: upgrade (with dry run), tag check, force deploy, deployment monitor |\n"
+            "| Customers | Versions per environment, hosting flags, tenant login notes |\n"
+            "| KPIs and Support Signals | Initial-response SLA, stale tickets, resolved within 14 days, queue ageing |\n"
+            "| Releases and Engineering | Release catalogue, certificates, versions, infrastructure |\n"
+            "| Teams & Routing | Dev teams and module ownership |\n"
+            "| Weekly report | Generated Mondays 06:00 UTC |\n"
+            "\n"
+            "A typical start of day: My Desk → clear Unassigned and your own lane → chase what sits long with DevOps or development → check Operations for upcoming upgrades → open the customer profile before touching an environment.\n"
+            "\n"
+            "> New agents must be added to the support roster coded into Sedna Ops (`lanes.py`) so their tickets show in the lanes and KPIs."
+        ),
+    },
+]
+
+ONBOARDING_QUIZ = [
+    {
+        "q": "Where do you check which version a customer is really running?",
+        "explanation": "The info endpoint on the customer's own environment shows the live version. Jira and older notes can be out of date.",
+        "options": [
+            ("The last upgrade ticket", False),
+            ("/ws/rest/dataloy/info/ on their environment", True),
+            ("The release notes", False),
+            ("Ask the customer", False),
+        ],
+    },
+    {
+        "q": "A customer writes \"VMS is slow, can you restart it?\" What does the reply contain?",
+        "explanation": "Authorised staff restart, and the reply only confirms the restart and asks the customer to test. No diagnostic questions.",
+        "options": [
+            ("Questions about which screens and users are affected", False),
+            ("Confirmation of the restart and a request to test", True),
+            ("A link to the performance docs", False),
+            ("An offer to upgrade", False),
+        ],
+    },
+    {
+        "q": "A user gets \"Wrong username or password\". Where did the login fail?",
+        "explanation": "All logins go through Auth0. That message means Auth0 rejected the login before VMS was reached, so look at the user in Auth0, not the database.",
+        "options": [
+            ("In the VMS database", False),
+            ("In Auth0, before VMS was reached", True),
+            ("In the Java client", False),
+            ("In the load balancer", False),
+        ],
+    },
+    {
+        "q": "A customer asks support to create an M2M user for a new integration. What happens?",
+        "explanation": "The customer's admin creates M2M users in Setup > M2M users. Support never creates them or sends secrets.",
+        "options": [
+            ("Support creates it and emails the secret", False),
+            ("The customer's admin creates it in Setup > M2M users", True),
+            ("DevOps creates it on the server", False),
+            ("It needs a development ticket", False),
+        ],
+    },
+    {
+        "q": "Which clause limits rows in a read-only Oracle query?",
+        "explanation": "Oracle has no LIMIT. Use FETCH FIRST n ROWS ONLY, always with ORDER BY.",
+        "options": [
+            ("LIMIT 50", False),
+            ("TOP 50", False),
+            ("FETCH FIRST 50 ROWS ONLY", True),
+            ("ROWNUM ORDER 50", False),
+        ],
+    },
+    {
+        "q": "A fix is in a version that isn't released to customers yet. How do you word it?",
+        "explanation": "Say \"planned for version X\", never \"fixed in X\", and don't promise dates you haven't confirmed.",
+        "options": [
+            ("Fixed in version X", False),
+            ("Planned for version X", True),
+            ("Fixed next week", False),
+            ("Don't mention it", False),
+        ],
+    },
+    {
+        "q": "A customer says a port is missing. What do you do first?",
+        "explanation": "Check it doesn't already exist under another name or LOCODE. Only Bernhard Hafting adds ports and terminals.",
+        "options": [
+            ("Add it yourself in master data", False),
+            ("Check it doesn't exist under another name or LOCODE", True),
+            ("Ask DevOps", False),
+            ("Tell the customer to add it", False),
+        ],
+    },
+    {
+        "q": "Read-only SQL shows a data problem that needs fixing. What is the order of work?",
+        "explanation": "Writes only with development's approval: dry run, backup table, change with the same WHERE, check counts, then COMMIT or ROLLBACK.",
+        "options": [
+            ("Update it directly and tell the customer", False),
+            ("With development's approval: dry run, backup, change, check, commit or roll back", True),
+            ("Zero-fill the missing values", False),
+            ("Ask the customer to delete the record", False),
+        ],
+    },
+]
+
+
 ROLE_DATA = {
     "name": "VMS Support",
     "description": "Diagnose and resolve customer issues in Dataloy VMS — from the core data model through ticket handling to API-level root cause.",
@@ -1896,6 +2722,13 @@ ROLE_DATA = {
     "products": ["vms"],
     "sort_order": 100,
     "tiers": [
+        {
+            "label": "Onboarding",
+            "name": "VMS Support Onboarding",
+            "cert_name": "VMS Support — Onboarding",
+            "modules": ONBOARDING_MODULES,
+            "quiz": ONBOARDING_QUIZ,
+        },
         {
             "label": "Foundation",
             "name": "VMS Support Foundation",
